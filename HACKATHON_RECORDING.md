@@ -6,11 +6,11 @@ This take is the opening, Start capture, one captured request, and Stop capture.
 
 ## Before you record
 
-- Context Tracker sidebar is open.
-- The AI helper is already connected. The button should say **AI helper: Meta**, not **Connect AI helper**.
+- Context Tracker is open (use **Expand** in the top bar for the 3-pane editor layout, or stay in the Activity Bar sidebar).
+- The Meta AI helper is already connected (verify **Setup → Meta AI Brain** shows `Connected`).
 - The demo app is running in a terminal.
-- The **Calls** list is empty.
-- After **Start capture**, quit the demo app and start it again. An app that was already open keeps the old model address, and no call will appear.
+- The **Calls** rail is empty.
+- After clicking **Capture**, quit the demo app and start it again. An app that was already open keeps the old model address, and no call will appear.
 
 After each screen shot, stop or leave two seconds of stillness. If a button is not on screen, hold the frame. Do not hunt for it.
 
@@ -22,23 +22,23 @@ No talking during this pass.
 
 **Shot 1 — Hold the workspace.** Show the editor, the terminal with the app running, and the Context Tracker sidebar. Do not click. Hold about 15 seconds.
 
-**Shot 2 — Start capture.** Move the pointer onto **Start capture** and rest it there for two seconds. Click it. The button changes to **AI helper is working…** and the status bar says **AI helper is searching**. Click **Log** and leave the tool lines on screen until the search finishes. Hold when the badge changes to **● Active (47321)**. The button is now **Stop capture**.
+**Shot 2 — Capture.** Move the pointer onto **Capture** in the top bar and rest it there for two seconds. Click it. The button changes to **Working…**. Click the terminal icon (**Log**) and leave the tool lines on screen until the search finishes. Hold when the status pill shows `:47321` with a green dot and the button becomes **Stop**.
 
 **Shot 3 — Restart the app.** In the terminal, stop the demo app and start it again. Hold until it is ready. Do not click the panel. This shot has no voice.
 
-**Shot 4 — Send one message.** Send one message from the app. Return to the sidebar. When **Calls (1)** appears, click that call. The main view opens on **Context Window**. Hold there.
+**Shot 4 — Send one message.** Send one message from the app. Return to Context Tracker. When **Calls (1)** appears, click that call. The **Inspector** opens on the captured prompt. Hold there.
 
-**Shot 5 — Show the bar.** If the top says **Context Window Anatomy & Telemetry** and the button says **Analyze Anatomy with Meta AI**, click it and wait. The title becomes **Context Anatomy & Token Budget**. Hold on the colored bar, then on the legend under it (the category names and percentages). Do not read the numbers out loud later. They change per app.
+**Shot 5 — Show the bar.** In **Context Composition**, if **Analyze Anatomy** is shown, click it and wait. Switch or hold on **By Role**. Hold on the colored bar, then on the legend under it (the category names and percentages). Do not read the numbers out loud later. They change per app.
 
-**Shot 6 — Show one card.** Scroll to the first card that shows **WHAT** and **WHY**. Hold on those two lines.
+**Shot 6 — Show one card.** Scroll to the first section card that shows the **What** and **Why** summary lines. Hold on those two lines.
 
 **Shot 7 — Open the source, if it is there.** Use whichever of these is actually on screen:
 
-- The call already says **source links**. Click the link. Hold on the file and line in the editor.
-- A card shows **Trace in Code**. Click it, wait through **Tracing…**, then hold on the file that opens.
-- Neither is there. Stay on the **WHAT** / **WHY** card. You will skip the Shot 7 voice line.
+- The call already shows file links (`file:line` or **Open**). Click the link. Hold on the file and line in the editor.
+- A section shows **Trace** or **Trace in Code**. Click it, wait through **Tracing…**, then hold on the file that opens.
+- Neither is there. Stay on the **What** / **Why** card. You will skip the Shot 7 voice line.
 
-**Shot 8 — Stop capture.** Click **Stop capture**. Hold when the badge returns to **○ Off**.
+**Shot 8 — Stop capture.** Click **Stop**. Hold when the status pill returns to **Off**.
 
 ---
 
@@ -71,9 +71,9 @@ Lay each voice clip on the timeline where that shot's picture starts. If the voi
 | Shot | Start the voice when you see this | The picture must reach this before the line ends |
 | --- | --- | --- |
 | 1 | The editor and the running terminal | The same view. No clicks. |
-| 2 | The pointer resting on **Start capture** | The **● Active (47321)** badge |
-| 4 | The moment you send the message | The open **Context Window** |
-| 5 | The colored bar, or **Analyze Anatomy with Meta AI** if you had to click it | The legend with the category names and percentages |
-| 6 | The first **WHAT** line | The **WHY** line under it |
-| 7 | The source link or **Trace in Code** | The file open in the editor |
-| 8 | The click on **Stop capture** | The **○ Off** badge |
+| 2 | The pointer resting on **Capture** | The green `:47321` status pill |
+| 4 | The moment you send the message | The open **Inspector** |
+| 5 | The colored bar, or **Analyze Anatomy** if you had to click it | The legend with the category names and percentages |
+| 6 | The first **What** summary line | The **Why** summary line under it |
+| 7 | The source link or **Trace** button | The file open in the editor |
+| 8 | The click on **Stop** | The **Off** status pill |

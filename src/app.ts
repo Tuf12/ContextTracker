@@ -27,7 +27,7 @@ import { panelHtml } from "./html";
 import { indexProject } from "./indexer";
 import { isHomeConfigPath, isInside, projectKey, resolveAddressFile, resolveProjectFile } from "./paths";
 import { CAPTURE_PORT, chooseUpstream, startRecorder, type RecorderCapture, type RecorderServer } from "./recorder";
-import { armRedirect, chooseEndpoint, endpointFromRedirectBackup, endpointLabel, findEndpoints, hasRedirectBackup, isCaptureUrl, locateEndpointInFile, planRewrite, restoreAllRedirects, type FoundEndpoint } from "./redirect";
+import { armRedirect, endpointFromRedirectBackup, endpointHost, endpointKey, endpointKind, endpointLabel, findEndpoints, hasRedirectBackup, isCaptureUrl, locateEndpointInFile, planRewrite, rankedEndpoints, restoreAllRedirects, type FoundEndpoint } from "./redirect";
 import { CaptureStore, extractCleanQuote, extractCleanQuotes, extractInvariantPrefix, hashPromptText, matchCachedAttribution } from "./store";
 import {
   applyTelemetryResponse,
@@ -58,6 +58,7 @@ import type {
   CaptureTelemetry,
   ChatConversation,
   ContextScope,
+  EndpointChoice,
   HelperActivityItem,
   HelperActivityKind,
   ProjectIndex,
@@ -146,6 +147,9 @@ export class TrackerApp {
     onStateChange: () => this.push(),
   });
   private currentEndpoint: FoundEndpoint | null = null;
+  private endpoints: FoundEndpoint[] = [];
+  private helperEndpoints: FoundEndpoint[] = [];
+  private selectedEndpointId: string | null = null;
   private foundLabel: string | null = null;
   private recorderError: string | null = null;
   private lastEvent: string | null = null;
@@ -392,6 +396,11 @@ export class TrackerApp {
       case "forgetAddress":
         await this.forgetAddress();
         return;
+      case "selectEndpoint":
+        if (typeof body.id === "string") {
+          await this.selectEndpoint(body.id);
+        }
+        return;
       case "confirmAddress":
         await this.confirmAddress();
         return;
@@ -550,6 +559,9 @@ export class TrackerApp {
     this.activePatch = null;
     this.helperNeeded = false;
     this.addressOffer = null;
+    this.helperEndpoints = [];
+    this.endpoints = [];
+    this.selectedEndpointId = null;
     this.helperRun += 1;
     this.helperBusy = false;
     this.ignoredEndpoints.delete(resolved);
@@ -577,6 +589,7 @@ export class TrackerApp {
     this.activePatch = initialConv.activePatch ?? null;
     await this.context.globalState.update(PROJECT_KEY, resolved);
     await this.reconcileInterruptedCapture();
+    this.refreshFoundLabel();
     this.refreshStatus();
     this.push();
     const index = await indexProject(resolved, undefined, () => generation === this.indexGeneration);
@@ -617,14 +630,16 @@ export class TrackerApp {
       return;
     }
     restoreAllRedirects(this.redirectDir);
-    let chosen: FoundEndpoint | null = null;
-    if (!this.ignoredEndpoints.has(this.project.path)) {
-      chosen = chooseEndpoint(findEndpoints(this.project.path));
-      if (!chosen) {
-        chosen = this.getSavedEndpoint(this.project.path);
-      }
-    }
+    this.refreshFoundLabel();
+    const chosen = this.endpoints.find((item) => endpointKey(item) === this.selectedEndpointId) ?? null;
     if (!chosen) {
+      if (this.endpoints.length > 0) {
+        this.helperNeeded = false;
+        this.recorderError = null;
+        this.lastEvent = "Choose which model address to capture. Each local and API address is listed above.";
+        this.push();
+        return;
+      }
       this.foundLabel = null;
       this.recorderError = null;
       this.helperNeeded = true;
@@ -699,6 +714,7 @@ export class TrackerApp {
     this.recorderError = null;
     this.helperNeeded = false;
     this.addressOffer = null;
+    this.selectedEndpointId = endpointKey(chosen);
     this.foundLabel = endpointLabel(chosen);
     this.currentEndpoint = chosen;
     this.watchdog.setUpstream(plan.upstream);
@@ -860,7 +876,8 @@ export class TrackerApp {
         }, "project");
       } else {
         this.addressOffer = result.finish;
-        this.helperStatus = "The AI helper found a model address. Confirm it above to start capture.";
+        this.adoptOffer(result.finish, true);
+        this.helperStatus = "The AI helper found a model address. It is selected in the list. Start capture when you are ready.";
         this.lastEvent = this.helperStatus;
         this.recordActivity({
           kind: "finish",
@@ -896,6 +913,7 @@ export class TrackerApp {
     }
     this.ignoredEndpoints.delete(this.project.path);
     const offer = this.addressOffer;
+    this.adoptOffer(offer, true);
     const filePath = resolveAddressFile(this.project.path, offer.relativeFile);
     if (!filePath) {
       this.helperStatus = "That file is not in the project.";
@@ -1065,6 +1083,7 @@ export class TrackerApp {
         explanation: `Helper found that the app loaded settings from ${result.finish.relativeFile} instead of ${failedEndpoint.relativeFile}. Click to switch connection.`,
       };
       this.addressOffer = offer;
+      this.adoptOffer(offer, !this.server);
       this.helperStatus = offer.explanation ?? null;
       this.lastEvent = offer.explanation ?? null;
       this.recordActivity({
@@ -1509,15 +1528,107 @@ export class TrackerApp {
   }
 
   private refreshFoundLabel(): void {
-    if (!this.project || this.server) {
-      return;
-    }
-    if (this.ignoredEndpoints.has(this.project.path)) {
+    if (!this.project || this.ignoredEndpoints.has(this.project.path)) {
+      this.endpoints = [];
       this.foundLabel = null;
+      this.selectedEndpointId = null;
       return;
     }
-    const chosen = chooseEndpoint(findEndpoints(this.project.path)) ?? this.getSavedEndpoint(this.project.path);
-    this.foundLabel = chosen ? endpointLabel(chosen) : null;
+    const scanned = rankedEndpoints(findEndpoints(this.project.path));
+    const saved = this.getSavedEndpoint(this.project.path);
+    const merged = [...scanned];
+    for (const extra of [...this.helperEndpoints, ...(saved ? [saved] : [])]) {
+      const key = endpointKey(extra);
+      if (!merged.some((item) => endpointKey(item) === key)) {
+        merged.push(extra);
+      }
+    }
+    this.endpoints = merged;
+    const currentKey = this.server && this.currentEndpoint ? endpointKey(this.currentEndpoint) : null;
+    if (currentKey && this.endpoints.some((item) => endpointKey(item) === currentKey)) {
+      this.selectedEndpointId = currentKey;
+    } else if (!this.endpoints.some((item) => endpointKey(item) === this.selectedEndpointId)) {
+      this.selectedEndpointId = this.endpoints.length === 1 ? endpointKey(this.endpoints[0]) : null;
+    }
+    const selected = this.endpoints.find((item) => endpointKey(item) === this.selectedEndpointId) ?? null;
+    this.foundLabel = selected ? endpointLabel(selected) : null;
+  }
+
+  private endpointChoices(): EndpointChoice[] {
+    const liveKey = this.server && this.currentEndpoint ? endpointKey(this.currentEndpoint) : this.selectedEndpointId;
+    return this.endpoints.map((endpoint) => ({
+      id: endpointKey(endpoint),
+      kind: endpointKind(endpoint),
+      label: endpointHost(endpoint.value),
+      file: endpoint.relativeFile,
+      key: endpoint.keyPath,
+      url: endpoint.value,
+      line: endpoint.line,
+      active: endpointKey(endpoint) === liveKey,
+    }));
+  }
+
+  private endpointFromOffer(offer: AddressOffer): FoundEndpoint | null {
+    if (!this.project) {
+      return null;
+    }
+    const filePath = resolveAddressFile(this.project.path, offer.relativeFile);
+    if (!filePath) {
+      return null;
+    }
+    return {
+      projectPath: this.project.path,
+      filePath,
+      relativeFile: offer.relativeFile,
+      line: offer.line,
+      keyPath: "helper",
+      value: offer.url,
+    };
+  }
+
+  private adoptOffer(offer: AddressOffer, select: boolean): void {
+    const endpoint = this.endpointFromOffer(offer);
+    if (!endpoint) {
+      return;
+    }
+    const key = endpointKey(endpoint);
+    this.helperEndpoints = [...this.helperEndpoints.filter((item) => endpointKey(item) !== key), endpoint];
+    if (select && !this.server) {
+      this.selectedEndpointId = key;
+    }
+    this.refreshFoundLabel();
+    if (select && !this.server && this.endpoints.some((item) => endpointKey(item) === key)) {
+      this.selectedEndpointId = key;
+      this.foundLabel = endpointLabel(endpoint);
+    }
+  }
+
+  private async selectEndpoint(id: string): Promise<void> {
+    this.refreshFoundLabel();
+    const chosen = this.endpoints.find((item) => endpointKey(item) === id);
+    if (!chosen) {
+      this.lastEvent = "That model address is no longer in the project.";
+      this.push();
+      return;
+    }
+    if (this.server && this.currentEndpoint && endpointKey(this.currentEndpoint) === id) {
+      this.push();
+      return;
+    }
+    this.selectedEndpointId = id;
+    this.foundLabel = endpointLabel(chosen);
+    const kind = endpointKind(chosen) === "local" ? "local" : "API";
+    const host = endpointHost(chosen.value);
+    if (!this.server) {
+      this.lastEvent = `Selected the ${kind} model at ${host}. Start capture, then restart the app.`;
+      this.push();
+      return;
+    }
+    this.lastEvent = `Switching capture to the ${kind} model at ${host}.`;
+    this.push();
+    await this.stopCapture();
+    this.selectedEndpointId = id;
+    await this.armCapture(chosen);
   }
 
   private async forgetAddress(): Promise<void> {
@@ -1536,11 +1647,12 @@ export class TrackerApp {
     this.restoreProjectRouting();
     const key = SAVED_ENDPOINT_PREFIX + projectKey(this.project.path);
     await this.context.globalState.update(key, undefined);
-    this.ignoredEndpoints.add(this.project.path);
-    this.foundLabel = null;
+    this.ignoredEndpoints.delete(this.project.path);
+    this.selectedEndpointId = null;
     this.addressOffer = null;
     this.helperNeeded = false;
-    this.lastEvent = "Address disconnected. You can now use Start capture or Find address with AI helper.";
+    this.refreshFoundLabel();
+    this.lastEvent = "Saved address cleared. Choose a model address from the list.";
     this.refreshStatus();
     this.push();
   }
@@ -2626,7 +2738,8 @@ export class TrackerApp {
           }
         } else if (fin.url && fin.relativeFile) {
           this.addressOffer = fin as AddressOffer;
-          this.helperStatus = "The AI helper found a model address. Confirm it to start capture.";
+          this.adoptOffer(fin as AddressOffer, !this.server);
+          this.helperStatus = "The AI helper found a model address. Choose it in the list, then start capture.";
           this.recordActivity({
             kind: "finish",
             text: `Proposed address ${fin.url} in ${fin.relativeFile}:${fin.line}`,
@@ -2709,6 +2822,8 @@ export class TrackerApp {
         error: this.recorderError,
         lastEvent: this.lastEvent,
         found: this.foundLabel,
+        endpoints: this.endpointChoices(),
+        selectedEndpointId: this.selectedEndpointId,
         trafficState: this.watchdog.getState(),
         requestCount: this.watchdog.getRequestCount(),
         uptimeSeconds: this.watchdog.getUptimeSeconds(),
@@ -2760,6 +2875,8 @@ export class TrackerApp {
           error: this.recorderError,
           lastEvent: this.lastEvent,
           found: this.foundLabel,
+          endpoints: this.endpointChoices(),
+          selectedEndpointId: this.selectedEndpointId,
           trafficState: this.watchdog.getState(),
           requestCount: this.watchdog.getRequestCount(),
           uptimeSeconds: this.watchdog.getUptimeSeconds(),

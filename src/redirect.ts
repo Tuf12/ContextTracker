@@ -160,16 +160,51 @@ export function findEndpoints(projectPath: string): FoundEndpoint[] {
 }
 
 export function chooseEndpoint(found: FoundEndpoint[]): FoundEndpoint | null {
-  let best: FoundEndpoint | null = null;
-  let bestScore = 0;
-  for (const endpoint of found) {
-    const score = scoreEndpoint(endpoint);
-    if (score > bestScore) {
-      best = endpoint;
-      bestScore = score;
+  return rankedEndpoints(found)[0] ?? null;
+}
+
+export function endpointKey(endpoint: Pick<FoundEndpoint, "relativeFile" | "value">): string {
+  return `${endpoint.relativeFile}\0${endpoint.value}`;
+}
+
+export function endpointKind(endpoint: Pick<FoundEndpoint, "keyPath" | "value">): "local" | "api" {
+  const hint = `${endpoint.keyPath} ${endpoint.value}`.toLowerCase();
+  return /localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\]|:11434|\blocal\b|ollama/.test(hint) ? "local" : "api";
+}
+
+export function endpointHost(value: string): string {
+  try {
+    return new URL(value).host;
+  } catch {
+    return value;
+  }
+}
+
+function isExampleEndpoint(endpoint: FoundEndpoint): boolean {
+  const file = endpoint.relativeFile.toLowerCase();
+  return file.includes("example") || file.startsWith("docs/");
+}
+
+/** Every usable model address, highest score first. Same file and URL collapse to one choice. */
+export function rankedEndpoints(found: FoundEndpoint[]): FoundEndpoint[] {
+  const usable = found.filter((endpoint) => scoreEndpoint(endpoint) > 0);
+  const real = usable.filter((endpoint) => !isExampleEndpoint(endpoint));
+  const pool = real.length > 0 ? real : usable;
+  const unique = new Map<string, FoundEndpoint>();
+  for (const endpoint of pool) {
+    const key = endpointKey(endpoint);
+    const existing = unique.get(key);
+    if (!existing || scoreEndpoint(endpoint) > scoreEndpoint(existing)) {
+      unique.set(key, endpoint);
     }
   }
-  return best;
+  return [...unique.values()].sort((left, right) => {
+    const delta = scoreEndpoint(right) - scoreEndpoint(left);
+    if (delta !== 0) {
+      return delta;
+    }
+    return endpointKey(left).localeCompare(endpointKey(right));
+  });
 }
 
 export function endpointLabel(endpoint: FoundEndpoint): string {

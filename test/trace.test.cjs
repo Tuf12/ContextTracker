@@ -8,7 +8,7 @@ const { deriveMessageSpans } = require("../out/matcher.js");
 const { extractReply, looksLikeGeneration, normalizeRequest } = require("../out/parse.js");
 const { applyEnv, readEnvStatus, restoreEnv, rewriteEnv } = require("../out/env.js");
 const { chooseUpstream, providerFor, upstreamUrl } = require("../out/recorder.js");
-const { armRedirect, chooseEndpoint, endpointFromRedirectBackup, findEndpoints, locateEndpointInFile, planRewrite, restoreAllRedirects } = require("../out/redirect.js");
+const { armRedirect, chooseEndpoint, endpointFromRedirectBackup, endpointKind, findEndpoints, locateEndpointInFile, planRewrite, rankedEndpoints, restoreAllRedirects } = require("../out/redirect.js");
 const { CaptureStore, extractCleanQuote, extractCleanQuotes, extractInvariantPrefix, matchCachedAttribution, hashPromptText } = require("../out/store.js");
 const { deriveCapture, presentCapture } = require("../out/derive.js");
 
@@ -201,7 +201,15 @@ test("start capture can point a local model address at the recorder and restore 
   fs.writeFileSync(path.join(root, "config.example.yaml"), "models:\n  local:\n    base_url: http://localhost:11434\n");
   fs.writeFileSync(path.join(root, "already.yaml"), "models:\n  local:\n    base_url: http://127.0.0.1:47321\n");
 
-  const chosen = chooseEndpoint(findEndpoints(root));
+  const found = findEndpoints(root);
+  const ranked = rankedEndpoints(found);
+  assert.equal(ranked.length, 2);
+  assert.equal(ranked[0].value, "http://localhost:11434");
+  assert.equal(endpointKind(ranked[0]), "local");
+  assert.equal(ranked[1].keyPath, "models.cloud.base_url");
+  assert.equal(ranked[1].value, "https://llm.example/v1");
+  assert.equal(endpointKind(ranked[1]), "api");
+  const chosen = chooseEndpoint(found);
   assert.ok(chosen);
   assert.equal(chosen.relativeFile, "config.yaml");
   assert.equal(chosen.keyPath, "models.local.base_url");

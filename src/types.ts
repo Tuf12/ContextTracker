@@ -205,6 +205,17 @@ export type AndroidViewInfo = {
   staleSummary?: string;
 };
 
+export type EndpointChoice = {
+  id: string;
+  kind: "local" | "api";
+  label: string;
+  file: string;
+  key: string;
+  url: string;
+  line: number;
+  active: boolean;
+};
+
 export type RecorderView = {
   running: boolean;
   url: string | null;
@@ -215,6 +226,8 @@ export type RecorderView = {
   error: string | null;
   lastEvent: string | null;
   found: string | null;
+  endpoints: EndpointChoice[];
+  selectedEndpointId: string | null;
   trafficState: TrafficState;
   requestCount: number;
   uptimeSeconds: number;

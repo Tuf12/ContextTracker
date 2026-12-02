@@ -1,5 +1,7 @@
 # Specification & Implementation Plan: Prompt Context Boundaries, Scoped Messaging & Sub-Section Attribution
 
+> **UI Note:** The webview UI described in this historical spec was later streamlined in `media/panel.js` and `media/panel.css` by merging section cards and spans into unified `.block-card` elements and consolidating scope indicators into the Co-Pilot composer pill + `.is-scoped` card highlight.
+
 **Document ID:** `SPEC-2026-LOOP8-DEBUG-01`  
 **Status:** Approved for Implementation  
 **Target:** Meta Global AI Developer Hackathon — Context Tracker (General Track & Best Agentic Use-Case)  

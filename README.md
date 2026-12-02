@@ -24,12 +24,12 @@ Modern AI applications assemble massive token context windows dynamically from s
 
 Traditionally, answering that requires manually editing `.env` files, wiring up `mitmproxy`, digging through `~/.config` directories, or reading raw JSON logs by hand.
 
-**Context Tracker, a VS Code and Cursor Extension, eliminates manual proxy setup and blind debugging.** By using **Meta's newest AI Models** as an autonomous multi-loop reasoning engine, developers simply click **Start capture**:
+**Context Tracker, a VS Code and Cursor Extension, eliminates manual proxy setup and blind debugging.** By using **Meta's newest AI Models** as an autonomous multi-loop reasoning engine, developers simply click **Capture**:
 
 1. **Zero-Config Connection:** Meta AI inspects your project's client architecture, probes local AI ports and user config directories, and routes traffic through Context Tracker's local recorder (`127.0.0.1:47321`) automatically restoring every file on stop.
 2. **Codebase Grounding & Attribution:** Static lines match instantaneously to source files, while dynamic templates (f-strings, Jinja2, Mustache, RAG injections) are reverse-engineered back to exact file and line ranges by Meta AI.
-3. **Context Window Anatomy & Telemetry:** Every captured prompt is decomposed into visual card boundaries with token budget shares, **WHAT / WHY** prompt-engineering profiling, and tool-schema hygiene second opinions.
-4. **Scoped Prompt Co-Pilot & 1-Click Patching:** Click any prompt section, tool card, or runtime slice to interrogate it with Meta AI, detect contradictions between system rules and retrieved RAG chunks, diff captures, and apply syntax-highlighted template patches directly to your workspace.
+3. **Context Window Anatomy & Telemetry:** Every captured prompt is decomposed into unified section cards and compact tool rows with a toggleable **By Role / By Source** composition bar, What/Why profiling, and exception-driven tool-schema hygiene opinions.
+4. **Scoped Prompt Co-Pilot & 1-Click Patching:** Click any prompt section, tool row, or runtime slice to scope the **Co-Pilot** drawer, detect contradictions between system rules and retrieved RAG chunks, diff captures, and apply syntax-highlighted template patches directly to your workspace.
 
 ---
 
@@ -87,20 +87,20 @@ To guarantee **zero hallucinations**, Meta AI operates through sandboxed, secret
 
 ### Loop 4: Semantic Prompt Attribution (Whole-Message & Sub-Span)
 
-- **Static + Agentic Matching (**`src/indexer.ts`**,** `src/matcher.ts`**):** Verbatim prompt slices link immediately to workspace files (`🔵 Matched`).
-- **Dynamic Template Reverse-Engineering:** For prompts built via Python f-strings, Jinja2 loops, Mustache templates, or RAG injections, clicking **✨ Attribute with Meta AI** (or **✨ Trace Section in Code** on any unlinked runtime block) instructs Meta AI to isolate invariant template instructions from runtime variables, search the workspace in parallel, and link the slice (`🟣 Attributed by Meta AI`) to the exact file and line range.
+- **Static + Agentic Matching (**`src/indexer.ts`**,** `src/matcher.ts`**):** Verbatim prompt slices link immediately to workspace files (`Template File`).
+- **Dynamic Template Reverse-Engineering:** For prompts built via Python f-strings, Jinja2 loops, Mustache templates, or RAG injections, clicking **Trace in Code** / **Trace** on any unlinked message or runtime block instructs Meta AI to isolate invariant template instructions from runtime variables, search the workspace in parallel, and link the slice (`AI Attributed`) to the exact file and line range.
 
-### Loop 5: Live Agent Thoughts, Sensory Feed & Dual-Surface UI
+### Loop 5: Live Agent Traces & Dual-Surface Command Workspace
 
-- **Transparent Reasoning:** Streams live model thoughts (`💭 Meta AI Thought`), sensory tool invocations (`⚙️ Sensory Tool`), and tool outputs in real time.
-- **Sidebar & Dual-Column Editor Layout:** Operates compactly in the VS Code Activity Bar sidebar or expands into a full two-column command center in an editor tab.
+- **Grouped Agent Reasoning:** Streams model thoughts, sensory tool invocations, and tool outputs into clean collapsible agent-step traces (`N agent steps`) so the Co-Pilot conversation stays readable.
+- **Sidebar & 3-Pane Editor Layout:** Operates cleanly in the VS Code Activity Bar sidebar with **Calls / Inspector / Co-Pilot** tabs, or expands into a full editor workspace with a slim **Top Status Strip**, collapsible **Setup** drawer, dedicated **Calls** rail (with multi-hop run grouping), **Context Window Inspector**, and resizable **Co-Pilot** right pane.
 
 ### Loop 6: Context Window Anatomy & Telemetry ("What & Why" Profiler)
 
 - **Two-Tier Telemetry Engine (**`src/telemetry.ts`**):**
   - **Tier 1 (0ms Local Triage & SHA-256 Caching):** Collapses multi-turn dialogue backlogs, splits multi-part system prompts and individual tool schemas, and caches invariant sections via SHA-256 fingerprints.
-  - **Tier 2 (Meta AI Semantic Profiling):** Generates concise **🎯 WHAT** (technical identity) and **💡 WHY** (prompt engineering rationale) statements for each section, plus **Tool Hygiene Second Opinions** (`recommended`, `caution`, `bloat`, `unnecessary`, `redundant`, `security_risk`).
-- **Visual Boundary Cards:** Eliminates "prompt blobbing" by framing every static template and injected runtime state block in isolated cards with explicit boundary dividers and token percentages.
+  - **Tier 2 (Meta AI Semantic Profiling):** Generates concise **What** (technical identity) and **Why** (prompt engineering rationale) statements for each section, plus exception-highlighted **Tool Hygiene Second Opinions** (`caution`, `bloat`, `unnecessary`, `redundant`, `security_risk`).
+- **Unified Section Cards & Compact Tool Rows:** Frames each static template and injected runtime block in a single collapsible card with `By Role` / `By Source` composition toggles and compact 1-line tool definition rows.
 
 ### Loop 7: Autonomous Mobile & Android Device Bridging
 
@@ -111,9 +111,9 @@ To guarantee **zero hallucinations**, Meta AI operates through sandboxed, secret
 
 ### Loop 8: Conversational Context Interrogation & Prompt Co-Pilot
 
-- **Click-to-Scope Interaction:** Click any Anatomy Card, Tool Card, or Content Block (or highlight text) to immediately scope Meta AI to that slice (`🎯 Active AI Scope`) without disorienting viewport jumps.
+- **Click-to-Scope Interaction:** Click any Section Card, Tool Row, or Content Block (or highlight text) to scope the Co-Pilot composer pill (`Section: ...` or `Selection (...)`) and highlight the targeted slice without viewport jumps.
 - **On-Demand Context Sensory Tools (**`src/contextTools.ts`**):** Instead of stuffing 50k tokens into every chat turn, Meta AI calls `search_context`, `read_context_section`, `inspect_code_template`, and `diff_captures`.
-- **Closed-Loop Workspace Patching:** Meta AI calls `propose_template_patch` to render an inline syntax-highlighted diff card with token impact estimates. Clicking **✅ Apply Patch to Workspace** safely patches your source file via `vscode.workspace.applyEdit` after verifying on-disk contents.
+- **Closed-Loop Workspace Patching:** Meta AI calls `propose_template_patch` to render an inline syntax-highlighted diff card with token impact estimates. Clicking **Apply Patch** safely patches your source file via `vscode.workspace.applyEdit` after verifying on-disk contents.
 
 ---
 
@@ -165,23 +165,23 @@ npm run compile
 
 ### 3. Configure the Meta AI Brain
 
-1. In the Context Tracker panel, open the **AI Helper** connection settings.
+1. In the Context Tracker top bar, open **Setup** and expand the **Meta AI Brain** section.
 2. Select your Meta model:
    - **Muse Spark 1.3** (`muse-spark-1.3`) — Default high-speed reasoning & parallel tool use
    - **Muse Wonder** (`muse-wonder-1.0`) — Deep analytical reasoning
    - *(Also supports* `muse-spark-1.3-contributor`*,* `muse-spark-1.2`*,* `muse-spark-1.1`*, or any OpenAI-compatible base URL)*
-3. Paste your **Meta Model API Key** (stored securely in VS Code's OS keychain via `context.secrets`—never written to disk or git).
+3. Paste your **Meta Model API Key** (stored securely in VS Code's OS keychain via `context.secrets`—never written to disk or git) and click **Save API key**.
 
 ### 4. Capture, Profile & Debug Prompts
 
-1. Click **Start capture**. Watch the live feed as Meta AI inspects your project and proposes or rewrites the active endpoint to `http://127.0.0.1:47321`.
+1. Click **Capture** in the top bar (or **Find address** inside **Setup** first). Watch the live status as Meta AI inspects your project and proposes or rewrites the active endpoint to `http://127.0.0.1:47321`.
 2. Trigger an LLM request in your application.
-3. Click the captured request in Context Tracker (or click **Open in editor tab** for the full dual-column view):
-   - Inspect the **Context Window Composition Bar** and **Section Anatomy Cards**.
-   - Click any matched badge (`🔵`) or attributed badge (`🟣`) to jump straight to that line in your editor.
-   - Click any unlinked runtime block's **✨ Trace Section in Code** button to reverse-engineer dynamic templates.
-   - Click any section card to scope the **Prompt Co-Pilot**, or use quick chips (`🔍 Detect Contradictions`, `✂️ Optimize & Prune`, `🛡️ Scan PII`, `💡 Explain Output`, `🔄 Compare Captures`).
-4. Click **Stop capture** when finished—all modified `.env` or config files (and any Android `adb reverse` tunnels) are automatically restored to their exact original state.
+3. Select the captured call in the **Calls** rail (or click **Expand** from the Activity Bar sidebar to open the full 3-pane editor workspace):
+   - Inspect the **Context Composition** bar (toggle **By Role** / **By Source**, or click **Analyze Anatomy**) and unified section cards / compact tool rows.
+   - Click any source file link (`file:line`) or **Open** button to jump straight to that line in your editor.
+   - Click **Trace** / **Trace in Code** on any unlinked runtime block to reverse-engineer dynamic templates.
+   - Click any section card (or **Ask AI**) to scope the **Co-Pilot** composer, or pick diagnostics from the **Actions** menu (`Detect Contradictions`, `Optimize & Prune Tokens`, `Scan for PII & Secrets`, `Explain Model Output`, `Compare Captures`).
+4. Click **Stop** when finished—all modified `.env` or config files (and any Android `adb reverse` tunnels) are automatically restored to their exact original state.
 
 ---
 
@@ -250,8 +250,8 @@ ContextTracker/
 │   ├── html.ts            # Webview HTML shell and Content Security Policy (CSP)
 │   └── types.ts           # Shared TypeScript interfaces across host, harness, and webview
 ├── media/
-│   ├── panel.js           # Interactive webview frontend (anatomy bar, click-to-scope, patch cards)
-│   └── panel.css          # Theme-adaptive styling for sidebar and dual-column editor modes
+│   ├── panel.js           # Interactive webview frontend (top strip, Setup drawer, Calls rail, unified inspector, Co-Pilot)
+│   └── panel.css          # Theme-adaptive styling for sidebar and 3-pane editor layouts
 ├── test/                  # Unit and multi-project integration tests (Node.js test runner)
 ├── docs/plans/            # Architectural specifications for Loops 4, 6, 7, and 8
 ├── SPEC.md                # Core autonomous connection & diagnostic specification (Loops 1–3)

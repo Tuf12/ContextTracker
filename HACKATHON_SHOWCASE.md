@@ -96,18 +96,17 @@ To prevent hallucinations and provide ground-truth awareness of the developer's 
 ### Loop 4: Autonomous Semantic Prompt Attribution (Dynamic Prompts & Templates)
 
 - **The Problem:** Modern prompts contain dynamic variable interpolations, Jinja2/Mustache loops, and RAG context chunks that break verbatim character-for-character matching.
-- **The Meta AI Solution:** When a prompt message contains dynamic content, the user clicks **"✨ Attribute with Meta AI"** (or it runs autonomously).
+- **The Meta AI Solution:** When a prompt message contains dynamic content, the user clicks **"Trace in Code"** / **"Trace"** (or it runs autonomously).
 - **Agentic Reverse-Engineering:** Meta Muse Spark 1.3 / Muse Wonder inspects the prompt, separates the runtime variable data from the invariant template instructions, executes sensory searches across candidate files, and calls `attribute_prompt` with the verified source file, startLine, and endLine.
-- **Interactive Result:** The prompt slice lights up in distinct purple with an attributed badge (`✨ prompts/analyst.prompt · lines 1–5 · Attributed by Meta AI`). Clicking the badge jumps directly to the source code line in the editor.
+- **Interactive Result:** The prompt slice highlights with an `AI Attributed` badge and clickable `file:line` link (`prompts/analyst.prompt:1-5`). Clicking the link or **Open** jumps directly to the source code line in the editor.
 
-### Loop 5: Live Agent Thoughts, Sensory Action Feed & Interactive Command Console
+### Loop 5: Live Agent Traces & Dual-Surface Command Workspace
 
-- **Real-Time Agent Visibility:** Instead of an opaque loading spinner, developers watch Meta AI think and operate in real time in a dedicated command center.
-- **Live Event Streaming:** Streams model reasoning thoughts (`💭 Meta AI Thought`), sensory machine tool invocations (`⚙️ Sensory Tool: detect_local_services()`, `search_text()`), outputs (`📋 Sensory Output`), and verified proposals.
-- **Two-Way Developer-Agent Communication:** Features an interactive command bar and quick action chips (`🔍 Find address`, `🔌 Probe local services`, `🩺 Troubleshoot connection`, `✨ Attribute prompt`). Developers can ask questions about how their app connects or instruct Meta AI to investigate specific ports or directories.
-- **Sidebar-First Permanent Command Center:**
-  - **In the Sidebar:** The Meta AI Helper & Chat console sits permanently right below the compact capture controls. Developers can chat with Meta AI, click quick chips (`🔍 Find address`, `🔌 Probe local services`, `🩺 Troubleshoot connection`, `✨ Attribute prompt`), and watch sensory tools operate in real time. When a prompt is selected, clean view tabs (`[ 🤖 AI Helper ]` / `[ 📄 Prompt Details ]`) allow seamless toggling.
-  - **In the Editor Tab:** Clicking "Open in editor tab" expands Context Tracker into a dual-column command center, placing the Meta AI console on the left and the full context window viewer on the right side-by-side.
+- **Real-Time Agent Visibility:** Instead of an opaque loading spinner, developers inspect Meta AI's thinking and sensory tool calls (`detect_local_services()`, `search_text()`) grouped cleanly inside collapsible `N agent steps` traces in the Co-Pilot feed.
+- **Two-Way Developer-Agent Communication:** Features a composer with a single scope pill, starter diagnostic chips, and an **Actions** menu (`Find Model Address`, `Probe Local Services`, `Troubleshoot Connection`, etc.).
+- **Sidebar & 3-Pane Editor Layout:**
+  - **In the Sidebar:** A slim **Top Status Strip** and collapsible **Setup** drawer sit above clean **Calls / Inspector / Co-Pilot** tabs.
+  - **In the Editor Tab:** Clicking **Expand** opens the full 3-pane workspace: a dedicated **Calls** rail on the left (with multi-hop run grouping), the **Context Window Inspector** in the center, and a collapsible/maximizable **Co-Pilot** drawer on the right.
 
 ### Loop 6: Context Window Anatomy & Telemetry (The "What & Why" Profiler)
 
@@ -115,11 +114,11 @@ To prevent hallucinations and provide ground-truth awareness of the developer's 
 - **The Meta AI Solution:** Meta Muse Spark 1.3 / Muse Wonder performs architectural decomposition and semantic telemetry on the context window in a single batch turn.
 - **Two-Tier Intelligence:**
   - **Tier 1 (Instant Local Triage & Caching):** Automatically collapses multi-turn dialogue history backlogs and caches invariant system prompts and tool schemas via SHA-256 fingerprinting for 0ms latency and 0 token cost.
-  - **Tier 2 (Meta AI Telemetry Engine):** For novel or dynamic sections, Meta AI identifies the technical identity (**🎯 WHAT**) and prompt engineering rationale (**💡 WHY**), and detects context bloat or conflicting instructions.
-- **Visual Telemetry Bar & Anatomy Badges:**
-  - **Context Composition Bar:** Proportional segmented bar rendering token budget shares (`[ 25% System ] [ 48% RAG Grounding ] [ 20% History ] [ 7% Query ]`) with interactive click-to-scroll.
-  - **Section Anatomy Cards:** Displays category badges (`🟢 System`, `🟣 RAG Grounding`, `🟡 Chat History`, `🔧 Tool Schemas`), token metrics, and `🎯 WHAT` / `💡 WHY` purpose statements.
-  - **Loop 6 to Loop 4 Bridge:** Clicking **"✨ Trace in Code"** on an identified RAG or template section instantly activates the Loop 4 sensory harness to locate the exact source code generator in the project.
+  - **Tier 2 (Meta AI Telemetry Engine):** For novel or dynamic sections, Meta AI identifies the technical identity (**What**) and prompt engineering rationale (**Why**), and flags context bloat or conflicting instructions.
+- **Unified Composition Bar & Section Cards:**
+  - **Context Composition Bar:** Single proportional bar with a **By Role | By Source** toggle and shared interactive legend for click-to-scroll navigation.
+  - **Unified Section Cards & Compact Tool Rows:** Combines telemetry metadata and collapsible source/runtime text into one clean card per slice, with compact accordion rows for tool definitions and exception-only verdict badges.
+  - **Loop 6 to Loop 4 Bridge:** Clicking **"Trace"** on an identified RAG or template section activates the Loop 4 sensory harness to locate the exact source code generator in the project.
 
 ### Loop 8: Conversational Context Interrogation & Prompt Co-Pilot
 
@@ -132,9 +131,9 @@ To prevent hallucinations and provide ground-truth awareness of the developer's 
   - `propose_template_patch(file, startLine, endLine, originalCode, replacementCode, explanation, tokenImpactEstimate?)`: Emits concrete, syntax-highlighted diffs to optimize prompt templates or resolve contradictions.
   - `diff_captures()`: Analyzes regression, status differences, token shifts, and RAG divergences between two prompt captures.
 - **Interactive Scoping & 1-Click Diagnostics:**
-  - **Dynamic Scope Bar:** Lets developers interrogate globally (`[🌐 All Context]`), scope to a section (`[🎯 Section msg-3: RAG Grounding ✕]`), or ask about highlighted text (`[✂️ Selection: 142 chars ✕]`).
-  - **1-Click Quick Action Chips:** `🔍 Detect Contradictions`, `✂️ Optimize & Prune`, `🛡️ Scan PII`, `💡 Explain Output`, and `🔄 Compare Captures`.
-  - **Closed-Loop Codebase Patching:** When Meta AI spots a prompt bug, it renders an inline **Proposed Patch Card** with syntax-highlighted diff viewer and a `[✅ Apply Patch to Workspace]` button. With one click, VS Code safely applies the patch via `vscode.workspace.applyEdit` with race-condition on-disk content verification.
+  - **Single Composer Scope Pill:** Lets developers interrogate globally (`All Context`), scope to a section (`Section: ... ✕`), or ask about highlighted text (`Selection (142 chars) ✕`) while highlighting the targeted card in the inspector.
+  - **Starter Chips & Actions Menu:** `Detect Contradictions`, `Optimize & Prune Tokens`, `Scan for PII & Secrets`, `Explain Model Output`, and `Compare Captures`.
+  - **Closed-Loop Codebase Patching:** When Meta AI spots a prompt bug, it renders an inline **Proposed Patch** card with syntax-highlighted diff viewer and an **Apply Patch** button. With one click, VS Code safely applies the patch via `vscode.workspace.applyEdit` with race-condition on-disk content verification.
 
 ---
 
@@ -171,15 +170,15 @@ Context Tracker includes a comprehensive multi-framework demonstration suite (`t
 
 ### **[0:30 - 1:15] The Meta AI Autonomous Brain**
 
-- **Visual:** Click "Start capture" in Context Tracker. The spinner shows *"AI helper is searching"*. Expand the log/details to show Meta Muse Spark tool calls.
+- **Visual:** Click **Capture** in the top bar. The button shows *"Working…"*. Open the terminal icon (**Log**) to show Meta Muse Spark tool calls.
 - **Presenter (Voiceover):**  
   *"Context Tracker does not guess with hardcoded patterns. Meta AI's Muse Spark 1.3 reads the project and decides how to connect.*  
-  *You click Start capture. Meta AI looks through the code, checks for local services like Ollama or vLLM, and searches your config files. It runs those checks at the same time.*  
+  *You click Capture. Meta AI looks through the code, checks for local services like Ollama or vLLM, and searches your config files. It runs those checks at the same time.*  
   *Very quickly, it finds the runtime configuration and starts the recorder on port 47321."*
 
 ### **[1:15 - 1:55] Live Prompt Capture, Anatomy Telemetry & Attribution**
 
-- **Visual:** Send a message in the app. Context Tracker intercepts the call and shows the composition bar plus a card for each section of the prompt.
+- **Visual:** Send a message in the app. Context Tracker intercepts the call and shows the **Context Composition** bar plus a unified card for each section of the prompt.
 - **Presenter (Voiceover):**  
   *"Let's send a request in the app. Context Tracker catches the call.*  
   *The bar at the top splits the prompt into sections and shows how much of the token budget each one uses. That split follows the app: instructions, chat history, tools, or retrieved data.*  
@@ -188,16 +187,16 @@ Context Tracker includes a comprehensive multi-framework demonstration suite (`t
 
 ### **[1:55 - 2:30] Autonomous Prompt Co-Pilot, Contradiction Detection & 1-Click Codebase Patching**
 
-- **Visual:** In Context Tracker, click **"🔍 Detect Contradictions"** or click **"💬 Ask AI"** on a RAG Anatomy Card. Meta AI streams reasoning, calls `search_context` and `inspect_code_template`, detects the conflicting instruction, and pops an inline **Proposed Patch Card** with a syntax-highlighted diff preview. Click **"✅ Apply Patch to Workspace"**.
+- **Visual:** In Context Tracker, click **Detect Contradictions** (or click **Ask AI** on a RAG section card). Meta AI runs `search_context` and `inspect_code_template` inside a collapsible agent trace, detects the conflicting instruction, and displays an inline **Proposed Patch** card with a syntax-highlighted diff preview. Click **Apply Patch**.
 - **Presenter (Voiceover):**  
 *"Now for the ultimate feature: **Loop 8 Prompt Co-Pilot**. In real apps, prompts span 30,000+ tokens. When hallucinations occur, developers don't want to read a 50-page wall of text.*  
-*We click **'🔍 Detect Contradictions'**. Meta AI uses context sensory tools to cross-reference our system instructions against retrieved RAG documents.*  
+*We click **'Detect Contradictions'**. Meta AI uses context sensory tools to cross-reference our system instructions against retrieved RAG documents.*  
 *Look at that: Meta AI flags that our system prompt strictly forbade mentioning competitor FooCorp, but our vector database retrieved a FooCorp pricing comparison!*  
-*Even better, Meta AI inspects the source template and generates an actionable diff. We click **'Apply Patch to Workspace'**—and Context Tracker patches `support_agent.prompt` directly in VS Code. Observability to resolution in 10 seconds!"*
+*Even better, Meta AI inspects the source template and generates an actionable diff. We click **'Apply Patch'**—and Context Tracker patches `support_agent.prompt` directly in VS Code. Observability to resolution in 10 seconds!"*
 
 ### **[2:30 - 2:45] Autonomous Self-Healing Diagnostic Loop (Best Agentic Use-Case)**
 
-- **Visual:** Switch to an app with an in-tree default fallback and an external `~/.config` file. Click "Start capture". Watchdog displays *"Listening idle · 0 requests received"*. Click **"Troubleshoot Connection"**.
+- **Visual:** Switch to an app with an in-tree default fallback and an external `~/.config` file. Click **Capture**. Watchdog displays *"listening"* with 0 requests in **Setup**. Click **Troubleshoot** in the top bar.
 - **Presenter (Voiceover):**  
 *"And if an application has a hidden configuration hierarchy, our Traffic Watchdog detects zero requests and engages the self-healing loop.*  
 *Meta AI analyzes the silence, queries* `find_user_config_dirs`*, finds the real user config file, and hot-swaps the connection with one click."*

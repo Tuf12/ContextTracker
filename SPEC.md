@@ -156,8 +156,8 @@ When capture is armed, Context Tracker's recorder server listens on `127.0.0.1:4
   - Add request counter and timer since capture started.
   - If capture is active but 0 requests arrive after user activity, transition recorder state to `listening_idle`.
 * **3.2 UI Action:**
-  - Add a **"Troubleshoot Connection"** button in the Capture card when capture is running.
-  - Show a clear hint if the app might still be pointing directly to upstream.
+  - Add a **"Troubleshoot"** button in the top control strip when capture is running.
+  - Show a clear hint in the Setup/Diagnostics drawer if the app might still be pointing directly to upstream.
 
 ### Phase 4: Autonomous Self-Healing Diagnostic Loop
 **Objective:** Allow the AI helper to diagnose and fix failed connections autonomously.

@@ -1,5 +1,7 @@
 # Context Tracker — Conversational Context Interrogation & Prompt Co-Pilot Specification (Loop 8)
 
+> **UI Note:** The webview UI described in this historical spec was later unified in `media/panel.js` and `media/panel.css` into a collapsible **Co-Pilot** right pane (and sidebar tab) with grouped agent traces, a single composer scope pill, and an **Actions** menu.
+
 ## 1. Vision & Problem Statement
 
 ### 1.1 The Hackathon Opportunity & Context

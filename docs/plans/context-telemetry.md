@@ -1,5 +1,7 @@
 # Context Tracker — Context Window Anatomy & Telemetry Specification (Loop 6)
 
+> **UI Note:** The webview UI described in this historical spec was later unified in `media/panel.js` and `media/panel.css` into a single **Context Composition** bar (`By Role` / `By Source`), unified section cards, and compact tool rows.
+
 ## 1. Vision & Problem Statement
 
 ### 1.1 The Contest Opportunity

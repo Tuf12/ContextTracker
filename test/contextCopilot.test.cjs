@@ -416,6 +416,31 @@ test("Phase 3 Webview CSS: media/panel.css incorporates styles for scope bar, pa
   assert.ok(panelCss.includes(".diff-del"), "Expected .diff-del in panel.css");
 });
 
+test("UI/UX Redesign: media/panel.js & media/panel.css implement top strip, Setup drawer, run grouping, unified composition bar, and grouped Co-Pilot traces", () => {
+  const panelJs = fs.readFileSync(path.join(__dirname, "..", "media", "panel.js"), "utf8");
+  const panelCss = fs.readFileSync(path.join(__dirname, "..", "media", "panel.css"), "utf8");
+
+  assert.ok(panelJs.includes("topStrip"), "Expected topStrip in panel.js");
+  assert.ok(panelJs.includes("setupDrawer"), "Expected setupDrawer in panel.js");
+  assert.ok(panelJs.includes("groupCapturesByRun"), "Expected groupCapturesByRun in panel.js");
+  assert.ok(panelJs.includes("renderCompositionBar"), "Expected renderCompositionBar in panel.js");
+  assert.ok(panelJs.includes("renderUnifiedSingleCard"), "Expected renderUnifiedSingleCard in panel.js");
+  assert.ok(panelJs.includes("renderFeedItems"), "Expected renderFeedItems in panel.js");
+  assert.ok(panelJs.includes("renderActionsMenu"), "Expected renderActionsMenu in panel.js");
+  assert.ok(panelJs.includes("createElementNS"), "Expected monochrome SVG icon helper in panel.js");
+
+  assert.ok(!panelJs.includes("helper-companion-card"), "Expected legacy companion card removed from panel.js");
+  assert.ok(!panelJs.includes("renderPromptScopeBanner"), "Expected duplicate prompt scope banner removed from panel.js");
+
+  assert.ok(panelCss.includes(".top-strip"), "Expected .top-strip in panel.css");
+  assert.ok(panelCss.includes(".setup-drawer"), "Expected .setup-drawer in panel.css");
+  assert.ok(panelCss.includes(".calls-rail"), "Expected .calls-rail in panel.css");
+  assert.ok(panelCss.includes(".composition-card"), "Expected .composition-card in panel.css");
+  assert.ok(panelCss.includes(".copilot-pane"), "Expected .copilot-pane in panel.css");
+  assert.ok(panelCss.includes(".activity-trace-group"), "Expected .activity-trace-group in panel.css");
+  assert.ok(panelCss.includes(".actions-menu"), "Expected .actions-menu in panel.css");
+});
+
 test("Phase 3 State Contract: HelperView and CaptureView support activeScope, activePatch, and sections", () => {
   const mockHelperView = {
     model: "muse-spark-1.3",
